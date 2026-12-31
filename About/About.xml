@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+	<name>Bamba Stuffed Mechanoids Reimagined</name>
+	<author>Bambaryla</author>
+	<packageId>bambaryla.bambastuffedmechanoidsreimagined</packageId>
+	<supportedVersions>
+		<li>1.7</li>
+	</supportedVersions>
+	<description>Mechanoids get RimWorld's stuff system: the material a mech is built from defines it.
+
+Every gestator gets a material picker: gestate your Scyther in plasteel for a tougher, faster premium machine, in uranium for a slow heavy bruiser, or in wood for cheap flammable chaff. The material moves armor, durability, melee and ranged damage, speed, flammability and value, tints the body, and shows in the name and inspect panel.
+
+Enemy mechs get materials too, rolled by rarity and gated by raid strength: strong raids can field a few expensive plasteel heavies, weak ones come as swarms of wooden chaff. Kill a premium mech and shred it for its real material.
+
+Materials are plain XML and the stats are computed from whatever the loaded game defines, so modded materials and Combat Extended values work automatically.</description>
+</ModMetaData>
