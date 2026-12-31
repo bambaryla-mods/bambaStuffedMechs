@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Material whitelist. Entries may be added by patching this file (modders: use the
+       namespace-qualified node name). Removing an entry breaks saves that hold its
+       generated weapon/recipe defs. unlockPoints = raid points needed before enemy
+       mechs can roll this material. -->
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Steel</defName>
+    <stuff>Steel</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Plasteel</defName>
+    <stuff>Plasteel</stuff>
+    <unlockPoints>1200</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Uranium</defName>
+    <stuff>Uranium</stuff>
+    <unlockPoints>2000</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_WoodLog</defName>
+    <stuff>WoodLog</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Granite</defName>
+    <stuff>GraniteBlocks</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Sandstone</defName>
+    <stuff>SandstoneBlocks</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Limestone</defName>
+    <stuff>LimestoneBlocks</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Marble</defName>
+    <stuff>MarbleBlocks</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Slate</defName>
+    <stuff>SlateBlocks</stuff>
+    <unlockPoints>0</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Jade</defName>
+    <stuff>Jade</stuff>
+    <unlockPoints>400</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Silver</defName>
+    <stuff>Silver</stuff>
+    <unlockPoints>150</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Gold</defName>
+    <stuff>Gold</stuff>
+    <unlockPoints>400</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+</Defs>
