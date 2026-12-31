@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bamba Stuffed Mechanoids Reimagined</title>
+<meta name="description" content="A RimWorld 1.7 mod: mechanoids get RimWorld's stuff system - build them from steel, plasteel, uranium or wood, and the material defines their armor, damage, speed and loot.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">Bamba Stuffed Mechanoids Reimagined</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#gestator">The gestator</a>
+      <a href="#stats">Stats</a>
+      <a href="#enemies">Enemies</a>
+      <a href="#loot">Loot</a>
+      <a href="#xml">Adding materials</a>
+      <a href="#compat">Compatibility</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">RimWorld 1.7 mod</p>
+      <h1>Bamba Stuffed Mechanoids Reimagined</h1>
+      <p class="lede">Mechanoids get RimWorld's stuff system. Build your Scyther from plasteel for a tough, fast premium machine - or from wood, for cheap chaff that burns.</p>
+      <p class="buttons">
+        <a class="btn primary" href="https://github.com/bambaryla-mods/BambaStuffedMechanoidsReimagined">Source on GitHub</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<main class="wrap">
+
+<section id="gestator">
+  <h2>The gestator</h2>
+  <ol class="steps">
+    <li>Select your mech gestator and click <em>Gestate with material</em>.</li>
+    <li>Pick a material: steel, plasteel, uranium, jade, gold, silver, wood, or any of the five stone types.</li>
+    <li>Pick a mechanoid kind. A gestation bill is added and bound to your mechanitor, exactly like a vanilla bill.</li>
+    <li>The bill consumes the chosen material instead of the recipe's steel and plasteel - same counts, 1:1. A plasteel Scyther costs 150 plasteel; a wooden one costs 150 wood.</li>
+  </ol>
+  <p class="note">The vanilla recipes stay untouched. A player who never touches the gizmo gestates exactly as before - and a steel mech is exactly a vanilla mech.</p>
+</section>
+
+<section id="stats">
+  <h2>Stats</h2>
+  <p>Every stat value is computed from the material's real stuff stats at load - the same numbers the game uses for walls and swords - so modded materials and Combat Extended rebalances work automatically:</p>
+  <table>
+    <thead><tr><th>Material</th><th class="num">Durability</th><th class="num">Armor (sharp)</th><th class="num">Move speed</th><th class="num">Flammability</th></tr></thead>
+    <tbody>
+      <tr><td>Steel (vanilla baseline)</td><td class="num">1x</td><td class="num">1x</td><td class="num">1x</td><td class="num">0</td></tr>
+      <tr><td>Wood</td><td class="num">0.65x</td><td class="num">low</td><td class="num">1.15x</td><td class="num">burns</td></tr>
+      <tr><td>Plasteel</td><td class="num">2.8x</td><td class="num">~2.5x</td><td class="num">1.3x</td><td class="num">0</td></tr>
+      <tr><td>Uranium</td><td class="num">2.5x</td><td class="num">high</td><td class="num">0.8x</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Armor (sharp/blunt/heat), durability, melee and ranged damage, move speed, flammability and market value all scale.</li>
+    <li>Lighter materials are faster; uranium is a slow, nearly unstoppable bruiser.</li>
+    <li>The body is tinted with the material's color, and the name shows it: <em>scyther (plasteel)</em>.</li>
+    <li>Bandwidth, gestation time and wastepacks are unchanged.</li>
+  </ul>
+</section>
+
+<section id="enemies">
+  <h2>Enemies</h2>
+  <p>Hostile mechanoids get materials too - rolled per mech, weighted by the material's rarity and gated by raid strength:</p>
+  <ul>
+    <li>Weak raids field wooden, stone and steel chaff - cheap combat power means more of them.</li>
+    <li>Strong raids unlock plasteel and uranium. A material multiplies a mech's combat power, so the same raid budget buys fewer premium machines.</li>
+    <li>Enemy materials follow vanilla's rarity weighting: plasteel stays rare even when unlocked.</li>
+    <li>Bosses and non-raid spawns (ancient complexes, wandering packs) roll from combat-power tiers.</li>
+  </ul>
+</section>
+
+<section id="loot">
+  <h2>Loot</h2>
+  <p>Shredding a material mech returns its real material: half of its gestation cost's worth, scaled by butchery efficiency like the vanilla steel line. Killing that plasteel Centipede the raid brought is a genuine loot jackpot; wooden corpses are firewood.</p>
+  <p class="note">Corpses of mechs without a gestation recipe (bosses) shred vanilla steel.</p>
+</section>
+
+<section id="xml">
+  <h2>Adding materials</h2>
+  <p>The whitelist is plain XML - patch in an entry with the material def and the raid-point threshold that unlocks it for enemies:</p>
+  <p><code>&lt;li Class="BambaStuffedMechanoidsReimagined.BSMR_MaterialDef"&gt; &lt;defName&gt;...&lt;/defName&gt; &lt;stuff&gt;MyStuff&lt;/stuff&gt; &lt;unlockPoints&gt;800&lt;/unlockPoints&gt; &lt;/li&gt;</code></p>
+  <p class="note">RimWorld 1.7 resolves custom def types by their full name, so the node must be <code>BambaStuffedMechanoidsReimagined.BSMR_MaterialDef</code> even in your own mod. Adding entries is save-safe; removing one breaks saves that hold its generated weapon or recipe defs.</p>
+</section>
+
+<section id="compat">
+  <h2>Compatibility</h2>
+  <ul>
+    <li>Requires Biotech. No Harmony, no dependencies - everything rides vanilla extension points (ThingComps, StatParts, render node classes, load-time def generation).</li>
+    <li>Modded mechanoid races are covered automatically.</li>
+    <li>Combat Extended's rebalanced material values flow through without patches.</li>
+    <li>Save-safe to add mid-game: existing mechs simply stay steel until replaced.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Bamba Stuffed Mechanoids Reimagined by Bambaryla · <a href="https://github.com/bambaryla-mods/BambaStuffedMechanoidsReimagined">GitHub</a>. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</div>
+  <div class="wrap other-mods">
+    <p class="other-mods-title">Other Bamba Mods</p>
+    <ul>
+      <li><a href="https://bambaryla-mods.github.io/rimworldCommRecruiter/">Comm Recruiter</a></li>
+      <li><a href="https://bambaryla-mods.github.io/outsourcing/">Outsourcing</a></li>
+      <li><a href="https://bambaryla-mods.github.io/AllBambaArmors/">Armors For All Tech Levels</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3787547731">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/AllBambaGuns/">Guns For All Tech Levels</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3782391721">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/AllBambaMelee/">Melee Weapons For All Tech Levels</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3726524693">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/AllBambaTurrets/">Turrets For All Tech Levels</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3800286808">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/RimworldBeyondOurReach/">Beyond Our Reach</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3844019895">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/ResourceGeneratorFramework/">Resource Generator Framework</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3844014591">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/rimworldExpeditions/">Expeditions</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3843741355">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/RimworldTechLeveler/">Tech Leveler</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3828217997">Workshop</a></li>
+      <li><a href="https://bambaryla-mods.github.io/EvenMoreLinkables/">Even More Linkables</a> <a class="ws" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3536014093">Workshop</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // Underlines the tab of the section in view.
+  (function () {
+    var tabs = document.querySelectorAll('.tabs a');
+    if (!('IntersectionObserver' in window) || !tabs.length) return;
+    var byId = {};
+    tabs.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        tabs.forEach(function (a) { a.classList.toggle('on', a === byId[e.target.id]); });
+      });
+    }, { rootMargin: '-15% 0px -75% 0px' });
+    Object.keys(byId).forEach(function (id) {
+      var s = document.getElementById(id);
+      if (s) io.observe(s);
+    });
+  })();
+</script>
+</body>
+</html>
