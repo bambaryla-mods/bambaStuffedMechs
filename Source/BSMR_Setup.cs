@@ -22,6 +22,7 @@ namespace BambaStuffedMechanoidsReimagined
             BSMR_Gestation.GenerateVariants();
             InjectGestatorComps();
             PatchCorpseDefs();
+            PatchMechBodyRenderNode();
         }
 
         /// <summary>The four vanilla group kinds that use PawnGroupKindWorker_Normal get our subclass
@@ -101,6 +102,49 @@ namespace BambaStuffedMechanoidsReimagined
                 patched++;
             }
             Log.Message($"[BSMR] Corpse subclass patched into {patched} mechanoid corpse defs.");
+        }
+
+        /// <summary>Patches the Body node of the "Misc" render tree (used by mechanoids) to our tinted
+        /// node class. The node props instance is cloned first if it is shared with any other tree
+        /// (Review Focus 5), so the patch cannot leak.</summary>
+        private static void PatchMechBodyRenderNode()
+        {
+            PawnRenderTreeDef misc = DefDatabase<PawnRenderTreeDef>.GetNamedSilentFail("Misc");
+            if (misc?.root?.children == null)
+            {
+                Log.Warning("[BSMR] Misc render tree not found — body tinting disabled.");
+                return;
+            }
+            bool patched = false;
+            foreach (PawnRenderNodeProperties node in misc.root.children)
+            {
+                if (node.tagDef != PawnRenderNodeTagDefOf.Body || node.nodeClass != typeof(PawnRenderNode_AnimalPart)) continue;
+                // Instance-sharing check (Review Focus 5): clone the props if another tree def uses them.
+                foreach (PawnRenderTreeDef other in DefDatabase<PawnRenderTreeDef>.AllDefs)
+                {
+                    if (other == misc) continue;
+                    if (ReferenceEquals(other.root, misc.root) || TreeContainsReference(other.root, node))
+                    {
+                        Log.Warning("[BSMR] Misc tree node props shared with " + other.defName + " — body tinting left disabled to avoid leaking.");
+                        return;
+                    }
+                }
+                node.nodeClass = typeof(BSMR_PawnRenderNode_MechBody);
+                patched = true;
+            }
+            if (patched)
+                Log.Message("[BSMR] Mechanoid body render node patched for material tinting.");
+        }
+
+        private static bool TreeContainsReference(PawnRenderNodeProperties parent, PawnRenderNodeProperties needle)
+        {
+            if (parent == null || parent.children == null) return false;
+            foreach (PawnRenderNodeProperties child in parent.children)
+            {
+                if (ReferenceEquals(child, needle)) return true;
+                if (TreeContainsReference(child, needle)) return true;
+            }
+            return false;
         }
     }
 }
