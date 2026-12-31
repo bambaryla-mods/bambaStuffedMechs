@@ -19,6 +19,8 @@ namespace BambaStuffedMechanoidsReimagined
             PatchStatDefs();
             PatchGroupKindWorkers();
             BSMR_WeaponClones.GenerateAll();
+            BSMR_Gestation.GenerateVariants();
+            InjectGestatorComps();
         }
 
         /// <summary>The four vanilla group kinds that use PawnGroupKindWorker_Normal get our subclass
@@ -67,6 +69,21 @@ namespace BambaStuffedMechanoidsReimagined
             stat.parts ??= new List<StatPart>();
             stat.parts.Add(new BSMR_StatPart(selector, additive));
             BSMR_StatParts.PatchedStats.Add(stat);
+        }
+
+        /// <summary>Gizmo comp on every building that is a Building_MechGestator (vanilla + modded).</summary>
+        private static void InjectGestatorComps()
+        {
+            int injected = 0;
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefs)
+            {
+                if (def.thingClass == null || !typeof(Building_MechGestator).IsAssignableFrom(def.thingClass)) continue;
+                if (def.comps != null && def.comps.Any(c => c is CompProperties_BSMR_GestatorMaterial)) continue;
+                def.comps ??= new List<CompProperties>();
+                def.comps.Add(new CompProperties_BSMR_GestatorMaterial());
+                injected++;
+            }
+            Log.Message($"[BSMR] Gestator gizmo comp injected into {injected} buildings.");
         }
     }
 }

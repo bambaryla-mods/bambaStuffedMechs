@@ -2,4 +2,10 @@
 <LanguageData>
   <BSMR_MaterialInspect>Material: {0}</BSMR_MaterialInspect>
   <BSMR_StatPartExplain>Material ({0}): x{1}</BSMR_StatPartExplain>
+  <BSMR_GestatorGizmoLabel>Gestate with material</BSMR_GestatorGizmoLabel>
+  <BSMR_GestatorGizmoDesc>Choose a build material and a mechanoid kind; a gestation bill is added for that material. The vanilla recipes stay available and always gestate steel mechanoids.</BSMR_GestatorGizmoDesc>
+  <BSMR_MaterialOption>Gestate in {0}</BSMR_MaterialOption>
+  <BSMR_NoRecipes>No researchable mechanoid recipes are available for this gestator.</BSMR_NoRecipes>
+  <BSMR_NoVariant>No gestation variant exists for {0} — this is a bug, please report it.</BSMR_NoVariant>
+  <BSMR_BillAdded>Bill added: {0}</BSMR_BillAdded>
 </LanguageData>
