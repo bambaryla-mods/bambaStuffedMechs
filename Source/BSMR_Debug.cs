@@ -1,6 +1,8 @@
+using System.Linq;
 using System.Text;
 using LudeonTK;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace BambaStuffedMechanoidsReimagined
@@ -18,6 +20,38 @@ namespace BambaStuffedMechanoidsReimagined
                 sb.AppendLine($"{m.Stuff.defName}: unlock {m.UnlockPoints}, HP x{m.HpRatio(anchor):F2}, armor sharp x{m.ArmorSharpRatio(anchor):F2}, blunt x{m.ArmorBluntRatio(anchor):F2}, heat x{m.ArmorHeatRatio(anchor):F2}, melee dmg x{m.MeleeDamageRatio(anchor):F2}, speed x{m.SpeedRatio(anchor):F2}, flam offset {m.FlammabilityOffset(anchor):F2}, value x{m.MarketValueRatio(anchor):F2}, CP factor x{m.CombatPowerFactor(anchor):F2}, commonality {m.Commonality}");
             }
             Log.Message(sb.ToString());
+        }
+
+        [DebugAction("Bamba Stuffed Mechanoids", "Reroll material (selected mech)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void RerollSelectedMaterial()
+        {
+            if (Find.Selector.SingleSelectedThing is not Pawn pawn || pawn.RaceProps == null || !pawn.RaceProps.IsMechanoid)
+            {
+                Messages.Message("Select a mechanoid first.", MessageTypeDefOf.RejectInput);
+                return;
+            }
+            BSMR_CompMaterial comp = pawn.GetComp<BSMR_CompMaterial>();
+            if (comp == null) return;
+            FloatMenuUtility.MakeMenu(MaterialRegistry.All.Where(m => m != comp.Anchor),
+                m => m.Stuff.label,
+                m => () => comp.SetMaterial(m));
+        }
+
+        [DebugAction("Bamba Stuffed Mechanoids", "Spawn Scyther (each material)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnScytherEachMaterial()
+        {
+            Map map = Find.CurrentMap;
+            IntVec3 center = map.Center;
+            int i = 0;
+            foreach (BSMR_MaterialInfo m in MaterialRegistry.All)
+            {
+                IntVec3 cell = CellFinder.RandomSpawnCellForPawnNear(center, map, 12);
+                Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDef.Named("Mech_Scyther"), Faction.OfPlayer, PawnGenerationContext.NonPlayer));
+                p.GetComp<BSMR_CompMaterial>()?.SetMaterial(m);
+                GenSpawn.Spawn(p, cell, map);
+                i++;
+            }
+            Messages.Message($"Spawned {i} material Scythers.", MessageTypeDefOf.SilentInput);
         }
     }
 }
