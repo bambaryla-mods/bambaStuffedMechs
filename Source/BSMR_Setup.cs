@@ -17,6 +17,23 @@ namespace BambaStuffedMechanoidsReimagined
             MaterialRegistry.ResolveAll();
             InjectMaterialComps();
             PatchStatDefs();
+            PatchGroupKindWorkers();
+        }
+
+        /// <summary>The four vanilla group kinds that use PawnGroupKindWorker_Normal get our subclass
+        /// (Ruling: only patched if still vanilla — another mod's worker is left alone).</summary>
+        private static void PatchGroupKindWorkers()
+        {
+            string[] kindNames = { "Combat", "Peaceful", "Settlement", "Settlement_RangedOnly" };
+            int patched = 0;
+            foreach (string name in kindNames)
+            {
+                PawnGroupKindDef kind = DefDatabase<PawnGroupKindDef>.GetNamedSilentFail(name);
+                if (kind == null || kind.workerClass != typeof(PawnGroupKindWorker_Normal)) continue;
+                kind.workerClass = typeof(BSMR_PawnGroupKindWorker);
+                patched++;
+            }
+            Log.Message($"[BSMR] Enemy group worker patched into {patched} pawn group kinds.");
         }
 
         private static void InjectMaterialComps()
