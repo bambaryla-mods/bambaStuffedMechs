@@ -18,6 +18,7 @@ namespace BambaStuffedMechanoidsReimagined
             InjectMaterialComps();
             PatchStatDefs();
             PatchGroupKindWorkers();
+            BSMR_WeaponClones.GenerateAll();
         }
 
         /// <summary>The four vanilla group kinds that use PawnGroupKindWorker_Normal get our subclass
