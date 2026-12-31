@@ -37,6 +37,7 @@ The whitelist lives in `Defs/BSMR_Materials.xml`. To add a material, patch in an
 ## Known limitations
 
 - **Health tab numbers**: durability scaling works by scaling incoming damage (no per-pawn body-part HP hook exists without Harmony), so the health tab still shows vanilla part hit points. A plasteel mech still survives ~2.8x longer.
+- **Market value scales** with the material's per-unit price, which nudges colony wealth up slightly when you field premium mechs.
 - **Attack cooldowns** are not scaled by material (no per-pawn hook for body-tool cooldown; ranged warmup stays vanilla).
 - **Beam-type mech guns** (e.g. the beamstrider's graser) keep vanilla damage — beam verbs carry no cloneable projectile damage.
 - **Resurrected mechs** (mech serum) come back as steel.

@@ -135,13 +135,14 @@ namespace BambaStuffedMechanoidsReimagined
         }
 
         /// <summary>The base gestation recipe producing this mech (products contain the pawn def).
-        /// Base recipes have recipeUsers; our generated variants stay hidden (no recipeUsers).</summary>
+        /// Vanilla gestation recipes attach to the gestator via the building's recipes list, NOT
+        /// recipeUsers — so no recipeUsers gate here. Our generated variants are excluded.</summary>
         public static RecipeDef GestationRecipeFor(ThingDef mechRaceDef)
         {
             foreach (RecipeDef r in DefDatabase<RecipeDef>.AllDefs)
             {
                 if (r.gestationCycles <= 0 || r.products == null) continue;
-                if (r.recipeUsers.NullOrEmpty()) continue;
+                if (r is BSMR_RecipeDefGestation) continue;
                 if (r.products.Any(p => p.thingDef == mechRaceDef)) return r;
             }
             return null;
@@ -182,7 +183,7 @@ namespace BambaStuffedMechanoidsReimagined
             ThingDef s = info.Stuff;
             info.HpFactor = GetFactor(s, StatDefOf.MaxHitPoints, 1f);
             info.FlammabilityFactor = GetFactor(s, StatDefOf.Flammability, 1f);
-            info.MarketValueFactor = GetFactor(s, StatDefOf.MarketValue, 1f);
+            info.MarketValueFactor = s.GetStatValueAbstract(StatDefOf.MarketValue); // per-unit stuff price (final-review I2: statBases, not statFactors)
             info.ArmorSharp = s.GetStatValueAbstract(StatDefOf.StuffPower_Armor_Sharp);
             info.ArmorBlunt = s.GetStatValueAbstract(StatDefOf.StuffPower_Armor_Blunt);
             info.ArmorHeat = s.GetStatValueAbstract(StatDefOf.StuffPower_Armor_Heat);

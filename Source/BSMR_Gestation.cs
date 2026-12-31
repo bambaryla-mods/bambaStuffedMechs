@@ -24,8 +24,10 @@ namespace BambaStuffedMechanoidsReimagined
         public static void GenerateVariants()
         {
             variants.Clear();
+            // Vanilla gestation recipes attach to the gestator via the building's recipes list, not
+            // recipeUsers (final-review C1) — iterate ALL gestation recipes producing mechs.
             var bases = DefDatabase<RecipeDef>.AllDefs
-                .Where(r => r.gestationCycles > 0 && !r.recipeUsers.NullOrEmpty()
+                .Where(r => r.gestationCycles > 0
                     && r.products != null && r.products.Any(p => p.thingDef?.race?.IsMechanoid == true))
                 .ToList();
             int count = 0;
@@ -54,14 +56,23 @@ namespace BambaStuffedMechanoidsReimagined
 
         public static IEnumerable<RecipeDef> BaseRecipesFor(ThingDef gestatorDef)
         {
-            return DefDatabase<RecipeDef>.AllDefs.Where(r =>
-                r.gestationCycles > 0 && r.recipeUsers != null && r.recipeUsers.Contains(gestatorDef)
+            // ThingDef.AllRecipes = the building's own recipes list + recipes whose recipeUsers
+            // contains it — covers the vanilla gestator and modded ones alike (final-review C1).
+            return gestatorDef.AllRecipes.Where(r =>
+                r.gestationCycles > 0
                 && r.products != null && r.products.Any(p => p.thingDef?.race?.IsMechanoid == true));
         }
 
         private static BSMR_RecipeDefGestation CloneRecipe(RecipeDef source, BSMR_MaterialInfo material)
         {
-            var clone = (BSMR_RecipeDefGestation)CloneByReflection(source);
+            // Clone into OUR subclass (final-review C2): a source-typed instance cannot be cast,
+            // so copy every RecipeDef-chain field onto a new BSMR_RecipeDefGestation.
+            var clone = new BSMR_RecipeDefGestation();
+            for (Type t = typeof(RecipeDef); t != null && t != typeof(object); t = t.BaseType)
+            {
+                foreach (var f in t.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
+                    f.SetValue(clone, f.GetValue(source));
+            }
             clone.stuff = material.Stuff;
             clone.defName = $"BSMR_Recipe_{source.defName}_{material.Stuff.defName}";
             clone.label = source.label + " (" + material.Adjective + ")";
@@ -73,7 +84,11 @@ namespace BambaStuffedMechanoidsReimagined
                 if (MaterialRegistry.IsStuffLine(ic, out _))
                 {
                     var rebuilt = new IngredientCount();
-                    rebuilt.SetBaseCount(ic.GetBaseCount());
+                    // Final-review I1: recipes count ingredients by VOLUME (IngredientValueGetter_Volume),
+                    // and smallVolume stuffs (silver/gold/jade) take 10x their nominal count per unit of
+                    // volume. To consume exactly the base COUNT of the material (1:1 swap, Ruling 12),
+                    // pre-divide by the material's volume-per-unit.
+                    rebuilt.SetBaseCount(ic.GetBaseCount() * material.Stuff.VolumePerUnit);
                     rebuilt.filter.SetAllow(material.Stuff, true);
                     newIngredients.Add(rebuilt);
                 }
@@ -84,17 +99,6 @@ namespace BambaStuffedMechanoidsReimagined
             }
             clone.ingredients = newIngredients;
             Register(clone);
-            return clone;
-        }
-
-        private static object CloneByReflection(object source)
-        {
-            object clone = Activator.CreateInstance(source.GetType());
-            for (Type t = source.GetType(); t != null && t != typeof(object); t = t.BaseType)
-            {
-                foreach (var f in t.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly))
-                    f.SetValue(clone, f.GetValue(source));
-            }
             return clone;
         }
 
