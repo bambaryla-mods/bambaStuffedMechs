@@ -46,8 +46,22 @@ The whitelist lives in `Defs/BSMR_Materials.xml`. To add a material, patch in an
 
 ## Compatibility
 
-- Requires Biotech (mechanoids). No Harmony — everything rides vanilla extension points (ThingComps, StatParts, render node classes, load-time def generation and def field patching).
+- Requires Biotech (mechanoids). No Harmony, no dependencies — everything rides vanilla extension points (ThingComps, StatParts, render node classes, load-time def generation and def field patching).
 - Modded mechanoid races (e.g. VFE-Mechanoids) are covered automatically; modded materials join via the whitelist patch above.
+
+## In-game test checklist
+
+1. Load with vanilla + Biotech; no errors in the log; look for the `[BSMR]` setup lines (comps injected, weapon clones, recipe variants generated, corpse defs, render node).
+2. Gestate a Scyther without touching the gizmo: identical cost and stats to vanilla.
+3. Gizmo → plasteel Scyther: bill consumes 150 plasteel; result is tinted pale, named "scyther (plasteel)", survives ~2.8x longer against the same DPS, faster, more armor, harder-hitting; bandwidth unchanged.
+4. Gizmo → wooden Tessun: cheap, brown, flammable (catches fire), dies fast.
+5. Gizmo → silver/gold/jade: the bill consumes exactly the nominal count (75+75), not 10x.
+6. Early enemy raid: wooden/stone/steel mechs in larger numbers.
+7. Late enemy raid (>1200 pts): some plasteel mechs present and rarer; >2000 pts can roll uranium.
+8. Shred a plasteel enemy corpse: returns ~half its gestation counts in plasteel; wooden corpse → wood, no steel.
+9. Save/load mid-gestation of a variant bill: resumes correctly; save/load a material mech: material, tint, name, stats persist.
+10. Work mech (lifter) in uranium: slower, tougher; work speed unchanged.
+11. Debug actions: "Spawn Scyther (each material)" — all 12 spawn, distinctly tinted. Note: "Reroll material (selected)" changes stats but not name/weapon (known minor).
 
 ## Credits
 
