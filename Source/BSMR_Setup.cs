@@ -21,6 +21,7 @@ namespace BambaStuffedMechanoidsReimagined
             BSMR_WeaponClones.GenerateAll();
             BSMR_Gestation.GenerateVariants();
             InjectGestatorComps();
+            PatchCorpseDefs();
         }
 
         /// <summary>The four vanilla group kinds that use PawnGroupKindWorker_Normal get our subclass
@@ -84,6 +85,22 @@ namespace BambaStuffedMechanoidsReimagined
                 injected++;
             }
             Log.Message($"[BSMR] Gestator gizmo comp injected into {injected} buildings.");
+        }
+
+        /// <summary>Mechanoid corpse defs (generated as Corpse_&lt;raceDefName&gt;) get our Corpse subclass
+        /// so shredding can return the mech's real material.</summary>
+        private static void PatchCorpseDefs()
+        {
+            int patched = 0;
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefs)
+            {
+                if (def.race == null || !def.race.IsMechanoid) continue;
+                ThingDef corpseDef = DefDatabase<ThingDef>.GetNamedSilentFail("Corpse_" + def.defName);
+                if (corpseDef == null || corpseDef.thingClass != typeof(Corpse)) continue;
+                corpseDef.thingClass = typeof(BSMR_Corpse);
+                patched++;
+            }
+            Log.Message($"[BSMR] Corpse subclass patched into {patched} mechanoid corpse defs.");
         }
     }
 }
