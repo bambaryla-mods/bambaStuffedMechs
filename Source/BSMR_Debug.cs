@@ -49,6 +49,31 @@ namespace BambaStuffedMechanoidsReimagined
             SpawnEachMaterial(Faction.OfMechanoids);
         }
 
+        [DebugAction("Bamba Stuffed Mechanoids", "Log damage factor (selected mech)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void LogDamageFactorSelected()
+        {
+            if (Find.Selector.SingleSelectedThing is not Pawn pawn || pawn.RaceProps == null || !pawn.RaceProps.IsMechanoid)
+            {
+                Messages.Message("Select a mechanoid first.", MessageTypeDefOf.RejectInput);
+                return;
+            }
+            BSMR_CompMaterial comp = pawn.GetComp<BSMR_CompMaterial>();
+            var sb = new StringBuilder();
+            sb.AppendLine($"[BSMR] Damage factor probe for {pawn.LabelShort}:");
+            sb.AppendLine(comp == null
+                ? "  comp: MISSING (race def not injected?)"
+                : $"  comp material: {comp.Material?.Stuff.defName ?? "none (anchor)"}, anchor: {comp.Anchor?.Stuff.defName ?? "?"}, active: {comp.Active}");
+            if (pawn.health?.hediffSet != null)
+            {
+                foreach (Hediff h in pawn.health.hediffSet.hediffs)
+                    sb.AppendLine($"  hediff: {h.def.defName}, stage null: {h.CurStage == null}, visible: {h.Visible}");
+                var dinfo = new DamageInfo(DamageDefOf.Bullet, 10f);
+                sb.AppendLine($"  HediffSet.FactorForDamage(Bullet): x{pawn.health.hediffSet.FactorForDamage(dinfo):F2}");
+                sb.AppendLine($"  (expected: 1/HPratio clamped — plasteel ~0.36, wood ~1.54, steel 1.00)");
+            }
+            Log.Message(sb.ToString());
+        }
+
         private static void SpawnEachMaterial(Faction faction)
         {
             Map map = Find.CurrentMap;
