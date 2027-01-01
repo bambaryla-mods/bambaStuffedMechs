@@ -20,6 +20,7 @@ namespace BSMR.Tests
             Test("Verse-path def registered later never collides with ours", VersePathDefAfterRegisterNeverCollides);
             Test("registered hash is deterministic (StableStringHash, not per-process random)", RegisteredHashIsStable);
             Test("def carrying a cloned source hash is re-hashed and recorded", ClonedShortHashIsRehashedAndRecorded);
+            Test("subclass def (e.g. CE LaserBeamDefCE clone) hashes against the database-type set", SubclassDefHashesAgainstDatabaseTypeSet);
         }
 
         // Each test gets its own Def subclass so the taken-sets and DefDatabases stay isolated.
@@ -28,6 +29,12 @@ namespace BSMR.Tests
         private class TestDefCollision : Def { }
         private class TestDefStable : Def { }
         private class TestDefClone : Def { }
+
+        /// <summary>Combat Extended defines laser projectiles as ThingDef subclasses
+        /// (CombatExtended.Lasers.LaserBeamDefCE); CloneByReflection creates clones of that
+        /// subclass. The clone must still hash against DefDatabase&lt;ThingDef&gt;'s taken set —
+        /// Verse always hashes by database type, never the runtime subclass.</summary>
+        private class LaserProjectileDef : ThingDef { }
 
         private static void RegisteredHashIsRecordedInVerseTakenSet()
         {
@@ -48,7 +55,7 @@ namespace BSMR.Tests
             // way Replace Stuff does: through Verse's own GiveShortHash with the official set.
             string collidingName = DefNameWithStableHash(defA.shortHash);
             var defB = new TestDefCollision { defName = collidingName };
-            GiveShortHashViaVerse(defB);
+            GiveShortHashViaVerse(defB, typeof(TestDefCollision));
 
             Assert(defB.shortHash != defA.shortHash,
                 $"a Verse-path def landing on our hash ({defA.shortHash}) must be bumped away — " +
@@ -80,19 +87,38 @@ namespace BSMR.Tests
             Assert(set.Contains(clone.shortHash), "clone's hash must be recorded in Verse's taken-set");
         }
 
+        private static void SubclassDefHashesAgainstDatabaseTypeSet()
+        {
+            // An XML-era def hashed the way Verse does at startup: through GiveShortHash with the
+            // taken set of its DATABASE type (ThingDef).
+            var xmlDef = new ThingDef { defName = "BSMR_Test_Subclass_XmlDef" };
+            GiveShortHashViaVerse(xmlDef, typeof(ThingDef));
+
+            // Our clone whose runtime type is a ThingDef subclass, with a defName crafted to
+            // raw-hash exactly onto xmlDef's hash.
+            var clone = new LaserProjectileDef { defName = DefNameWithStableHash(xmlDef.shortHash) };
+            BSMR_DefRegistration.Register((ThingDef)clone);
+
+            Assert(clone.shortHash != xmlDef.shortHash,
+                "subclass clone must be bumped away via the database-type (ThingDef) set — hashing it " +
+                "against a fresh set for the subclass is how the CE laser clones collided in-game");
+            Assert(TakenSetFor(typeof(ThingDef)).Contains(clone.shortHash),
+                "subclass clone's hash must be recorded in the ThingDef taken-set");
+        }
+
         // --- Verse-side helpers (the same reflection Replace Stuff uses in production) ---
 
-        private static void GiveShortHashViaVerse(Def def)
+        private static void GiveShortHashViaVerse(Def def, Type databaseType)
         {
             var method = typeof(ShortHashGiver).GetMethod("GiveShortHash",
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
             var dict = TakenHashesPerDeftype();
-            if (!dict.TryGetValue(def.GetType(), out var set))
+            if (!dict.TryGetValue(databaseType, out var set))
             {
                 set = new HashSet<ushort>();
-                dict[def.GetType()] = set;
+                dict[databaseType] = set;
             }
-            method.Invoke(null, new object[] { def, def.GetType(), set });
+            method.Invoke(null, new object[] { def, databaseType, set });
         }
 
         private static Dictionary<Type, HashSet<ushort>> TakenHashesPerDeftype()

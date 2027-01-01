@@ -27,7 +27,7 @@ namespace BambaStuffedMechanoidsReimagined
             // CloneByReflection copies every field, so clones arrive carrying the source def's
             // hash — and Verse's GiveShortHash refuses defs that already have one.
             def.shortHash = 0;
-            if (!GiveShortHashViaVerse(def))
+            if (!GiveShortHashViaVerse<T>(def))
                 GiveShortHashFallback<T>(def);
             DefDatabase<T>.Add(def);
         }
@@ -37,7 +37,7 @@ namespace BambaStuffedMechanoidsReimagined
         private static readonly FieldInfo takenHashesField = typeof(ShortHashGiver).GetField(
             "takenHashesPerDeftype", BindingFlags.NonPublic | BindingFlags.Static);
 
-        private static bool GiveShortHashViaVerse(Def def)
+        private static bool GiveShortHashViaVerse<T>(Def def) where T : Def
         {
             if (giveShortHashMethod == null || takenHashesField == null)
             {
@@ -45,12 +45,15 @@ namespace BambaStuffedMechanoidsReimagined
                 return false;
             }
             var dict = (Dictionary<Type, HashSet<ushort>>)takenHashesField.GetValue(null);
-            if (!dict.TryGetValue(def.GetType(), out var taken))
+            // Verse tracks hashes per DATABASE type (DefDatabase<ThingDef>), never per runtime
+            // subclass — a CE LaserBeamDefCE clone is a ThingDef and must hash against the
+            // ThingDef set. Keying by def.GetType() would hand out unbumped raw hashes.
+            if (!dict.TryGetValue(typeof(T), out var taken))
             {
                 taken = new HashSet<ushort>();
-                dict[def.GetType()] = taken;
+                dict[typeof(T)] = taken;
             }
-            giveShortHashMethod.Invoke(null, new object[] { def, def.GetType(), taken });
+            giveShortHashMethod.Invoke(null, new object[] { def, typeof(T), taken });
             return true;
         }
 
