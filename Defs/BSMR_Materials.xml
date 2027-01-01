@@ -32,31 +32,31 @@
 
   <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
     <defName>BSMR_Material_Granite</defName>
-    <stuff>GraniteBlocks</stuff>
+    <stuff>BlocksGranite</stuff>
     <unlockPoints>0</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
   <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
     <defName>BSMR_Material_Sandstone</defName>
-    <stuff>SandstoneBlocks</stuff>
+    <stuff>BlocksSandstone</stuff>
     <unlockPoints>0</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
   <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
     <defName>BSMR_Material_Limestone</defName>
-    <stuff>LimestoneBlocks</stuff>
+    <stuff>BlocksLimestone</stuff>
     <unlockPoints>0</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
   <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
     <defName>BSMR_Material_Marble</defName>
-    <stuff>MarbleBlocks</stuff>
+    <stuff>BlocksMarble</stuff>
     <unlockPoints>0</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
   <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
     <defName>BSMR_Material_Slate</defName>
-    <stuff>SlateBlocks</stuff>
+    <stuff>BlocksSlate</stuff>
     <unlockPoints>0</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 

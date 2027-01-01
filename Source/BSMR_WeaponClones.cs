@@ -17,9 +17,14 @@ namespace BambaStuffedMechanoidsReimagined
         /// <summary>source gun def -> (stuff def -> clone def)</summary>
         private static readonly Dictionary<ThingDef, Dictionary<ThingDef, ThingDef>> clonesBySource = new();
 
+        /// <summary>source projectile def -> (stuff def -> clone def). Multiple mech guns share
+        /// projectiles; each (projectile, material) pair clones exactly once.</summary>
+        private static readonly Dictionary<ThingDef, Dictionary<ThingDef, ThingDef>> projectileClones = new();
+
         public static void GenerateAll()
         {
             clonesBySource.Clear();
+            projectileClones.Clear();
             var mechWeaponTags = new HashSet<string>();
             foreach (PawnKindDef kind in DefDatabase<PawnKindDef>.AllDefs)
             {
@@ -88,18 +93,28 @@ namespace BambaStuffedMechanoidsReimagined
                 {
                     // Projectiles are ThingDefs (thingClass Bullet etc.); damage lives in def.projectile
                     // as PRIVATE fields (damageAmountBase/armorPenetrationBase, -1 = use damageDef default).
-                    ThingDef projClone = (ThingDef)CloneByReflection(verb.defaultProjectile);
-                    projClone.projectile = (ProjectileProperties)CloneByReflection(verb.defaultProjectile.projectile);
-                    int dmg = GetPrivateInt(projClone.projectile, "damageAmountBase");
-                    if (dmg > 0)
-                        SetPrivateField(projClone.projectile, "damageAmountBase", Mathf.RoundToInt(dmg * damageRatio));
-                    float ap = GetPrivateFloat(projClone.projectile, "armorPenetrationBase");
-                    if (ap > 0f)
-                        SetPrivateField(projClone.projectile, "armorPenetrationBase", ap * damageRatio);
-                    projClone.defName = Sanitize($"BSMR_Proj_{verb.defaultProjectile.defName}_{material.Stuff.defName}");
-                    projClone.label = verb.defaultProjectile.label + " (" + material.Adjective + ")";
-                    projClone.modContentPack = source.modContentPack;
-                    Register(projClone);
+                    // Shared projectiles clone once per material (in-game log: duplicate defNames).
+                    if (!projectileClones.TryGetValue(verb.defaultProjectile, out var projPerMaterial))
+                    {
+                        projPerMaterial = new Dictionary<ThingDef, ThingDef>();
+                        projectileClones[verb.defaultProjectile] = projPerMaterial;
+                    }
+                    if (!projPerMaterial.TryGetValue(material.Stuff, out ThingDef projClone))
+                    {
+                        projClone = (ThingDef)CloneByReflection(verb.defaultProjectile);
+                        projClone.projectile = (ProjectileProperties)CloneByReflection(verb.defaultProjectile.projectile);
+                        int dmg = GetPrivateInt(projClone.projectile, "damageAmountBase");
+                        if (dmg > 0)
+                            SetPrivateField(projClone.projectile, "damageAmountBase", Mathf.RoundToInt(dmg * damageRatio));
+                        float ap = GetPrivateFloat(projClone.projectile, "armorPenetrationBase");
+                        if (ap > 0f)
+                            SetPrivateField(projClone.projectile, "armorPenetrationBase", ap * damageRatio);
+                        projClone.defName = Sanitize($"BSMR_Proj_{verb.defaultProjectile.defName}_{material.Stuff.defName}");
+                        projClone.label = verb.defaultProjectile.label + " (" + material.Adjective + ")";
+                        projClone.modContentPack = source.modContentPack;
+                        Register(projClone);
+                        projPerMaterial[material.Stuff] = projClone;
+                    }
                     verbClone.defaultProjectile = projClone;
                 }
                 newVerbs.Add(verbClone);
@@ -111,6 +126,13 @@ namespace BambaStuffedMechanoidsReimagined
 
         private static void Register<T>(T def) where T : Def
         {
+            // Refuse duplicates outright: RimWorld's fallback appends a random suffix, which would
+            // make defNames unstable across sessions and break save references.
+            if (DefDatabase<T>.GetNamedSilentFail(def.defName) != null)
+            {
+                Log.Error($"[BSMR] Duplicate generated def name {def.defName} — skipped.");
+                return;
+            }
             ushort hash = (ushort)(Mathf.Abs(def.defName.GetHashCode()) % 65535);
             while (DefDatabase<T>.AllDefs.Any(d => d != def && d.shortHash == hash))
                 hash++;
