@@ -40,18 +40,29 @@ namespace BambaStuffedMechanoidsReimagined
         [DebugAction("Bamba Stuffed Mechanoids", "Spawn Scyther (each material)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
         private static void SpawnScytherEachMaterial()
         {
+            SpawnEachMaterial(Faction.OfPlayer);
+        }
+
+        [DebugAction("Bamba Stuffed Mechanoids", "Spawn enemy Scyther (each material)", actionType = DebugActionType.Action, allowedGameStates = AllowedGameStates.PlayingOnMap)]
+        private static void SpawnEnemyScytherEachMaterial()
+        {
+            SpawnEachMaterial(Faction.OfMechanoids);
+        }
+
+        private static void SpawnEachMaterial(Faction faction)
+        {
             Map map = Find.CurrentMap;
             IntVec3 center = map.Center;
             int i = 0;
             foreach (BSMR_MaterialInfo m in MaterialRegistry.All)
             {
                 IntVec3 cell = CellFinder.RandomSpawnCellForPawnNear(center, map, 12);
-                Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDef.Named("Mech_Scyther"), Faction.OfPlayer, PawnGenerationContext.NonPlayer));
+                Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDef.Named("Mech_Scyther"), faction, PawnGenerationContext.NonPlayer));
                 p.GetComp<BSMR_CompMaterial>()?.SetMaterial(m);
                 GenSpawn.Spawn(p, cell, map);
                 i++;
             }
-            Messages.Message($"Spawned {i} material Scythers.", MessageTypeDefOf.SilentInput);
+            Messages.Message($"Spawned {i} material Scythers ({faction?.Name}).", MessageTypeDefOf.SilentInput);
         }
     }
 }
