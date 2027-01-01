@@ -84,7 +84,8 @@ namespace BambaStuffedMechanoidsReimagined
             {
                 if (def.stuff == null || def.stuff.stuffProps == null)
                 {
-                    Log.Warning($"[BSMR] Whitelist entry {def.defName} has no valid stuff — skipped.");
+                    // Expected for MayRequire entries whose defining mod is not loaded.
+                    Log.Message($"[BSMR] Whitelist entry {def.defName} has no valid stuff — skipped (missing mod, or a broken reference logged above).");
                     continue;
                 }
                 var info = new BSMR_MaterialInfo { def = def, UnlockPoints = def.unlockPoints };

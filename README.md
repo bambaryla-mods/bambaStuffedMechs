@@ -40,7 +40,6 @@ The whitelist lives in `Defs/BSMR_Materials.xml`. To add a material, patch in an
 - **Market value scales** with the material's per-unit price, which nudges colony wealth up slightly when you field premium mechs.
 - **Attack cooldowns** are not scaled by material (no per-pawn hook for body-tool cooldown; ranged warmup stays vanilla).
 - **Beam-type mech guns** (e.g. the beamstrider's graser) keep vanilla damage — beam verbs carry no cloneable projectile damage.
-- **Resurrected mechs** (mech serum) come back as steel.
 - **Bosses** (War queen, Diabolus, Apocryphon) roll materials via the combat-power tier fallback rather than raid points.
 - Boss corpses without a gestation recipe shred vanilla steel.
 

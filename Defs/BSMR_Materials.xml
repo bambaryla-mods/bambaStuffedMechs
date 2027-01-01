@@ -78,4 +78,31 @@
     <unlockPoints>400</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
+  <!-- Materials from other mods. MayRequire keeps the entry silent when the
+       defining mod is not loaded; the registry skips null stuffs. -->
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Foerum</defName>
+    <stuff MayRequire="rimsenal.federation">Foerum</stuff>
+    <unlockPoints>1200</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Sunsteel</defName>
+    <stuff MayRequire="bambaryla.bor.redux">BOR_Sunsteel</stuff>
+    <unlockPoints>1600</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_QuasarAlloy</defName>
+    <stuff MayRequire="bambaryla.bor.redux">BOR_QuasarAlloy</stuff>
+    <unlockPoints>2500</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Tenebrite</defName>
+    <stuff MayRequire="bambaryla.bor.redux">BOR_Tenebrite</stuff>
+    <unlockPoints>3500</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
 </Defs>
