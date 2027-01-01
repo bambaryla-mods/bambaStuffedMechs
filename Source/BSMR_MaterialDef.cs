@@ -102,6 +102,7 @@ namespace BambaStuffedMechanoidsReimagined
             }
             if (Steel == null)
                 Log.Error("[BSMR] Steel is not in the material whitelist — it is the calibration anchor and must be present.");
+            Log.Message("[BSMR] Resolved materials: " + string.Join(", ", All.Select(m => m.Stuff.defName)));
         }
 
         public static BSMR_MaterialInfo For(ThingDef stuff)

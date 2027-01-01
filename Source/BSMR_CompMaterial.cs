@@ -50,21 +50,28 @@ namespace BambaStuffedMechanoidsReimagined
         {
             base.PostSpawnSetup(respawningAfterLoad);
             if (!respawningAfterLoad && Material == null)
-                RollFallbackMaterial();
+                RollFallbackMaterial(); // SetMaterial inside applies hediff + rename
             if (Material != null)
             {
-                TryRename();
                 EquipMaterialWeapon();
                 BSMR_MaterialHediff.Apply((Pawn)parent, this); // re-applies after load if a save predates the hediff
             }
         }
 
-        /// <summary>Set before spawn (enemy worker, gestation bill) or at fallback roll. Safe to call once.</summary>
+        /// <summary>Set before spawn (enemy worker, gestation bill), at fallback roll, or via the debug
+        /// reroll. This is the ONE place material state is applied: caches, name, frame hediff, gun.</summary>
         public void SetMaterial(BSMR_MaterialInfo info)
         {
             if (info == null) return;
             materialDef = info.def;
             ClearMaterialCaches();
+            if (parent is Pawn pawn)
+            {
+                TryRename();
+                BSMR_MaterialHediff.Apply(pawn, this);
+                if (pawn.Spawned)
+                    EquipMaterialWeapon();
+            }
         }
 
         /// <summary>Durability scaling (Ruling 1, revised) lives in BSMR_MaterialHediff: the old
