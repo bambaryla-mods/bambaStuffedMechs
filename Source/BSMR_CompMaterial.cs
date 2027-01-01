@@ -20,6 +20,7 @@ namespace BambaStuffedMechanoidsReimagined
     {
         private BSMR_MaterialDef materialDef;
         private BSMR_MaterialDef anchorDef;
+        private bool ceScaled; // CE armor-pool scaled for this material (old saves backfill once)
 
         public BSMR_MaterialInfo Material => materialDef == null ? null : MaterialRegistry.For(materialDef.stuff);
         public BSMR_MaterialInfo Anchor
@@ -44,6 +45,7 @@ namespace BambaStuffedMechanoidsReimagined
         {
             base.PostExposeData();
             Scribe_Defs.Look(ref materialDef, "BSMR_material");
+            Scribe_Values.Look(ref ceScaled, "BSMR_ceScaled", false);
         }
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
@@ -55,6 +57,11 @@ namespace BambaStuffedMechanoidsReimagined
             {
                 EquipMaterialWeapon();
                 BSMR_MaterialHediff.Apply((Pawn)parent, this); // re-applies after load if a save predates the hediff
+                if (respawningAfterLoad && !ceScaled)
+                {
+                    BSMR_CECompat.ApplyArmorDurability((Pawn)parent, this); // save predates CE scaling
+                    ceScaled = true;
+                }
             }
         }
 
@@ -69,14 +76,17 @@ namespace BambaStuffedMechanoidsReimagined
             {
                 TryRename();
                 BSMR_MaterialHediff.Apply(pawn, this);
+                BSMR_CECompat.ApplyArmorDurability(pawn, this); // no-op without CE / durability comp
+                ceScaled = true;
                 if (pawn.Spawned)
                     EquipMaterialWeapon();
             }
         }
 
         /// <summary>Durability scaling (Ruling 1, revised) lives in BSMR_MaterialHediff: the old
-        /// ThingComp.PostPreApplyDamage hook is never called in 1.7's pawn damage chain (Thing.PreApplyDamage
-        /// is an empty virtual; the comp hook is dead API) — verified against decompiled source.
+        /// ThingComp.PostPreApplyDamage hook is never called by 1.7's vanilla pawn damage chain
+        /// (Thing.PreApplyDamage is an empty virtual). Combat Extended re-activates comp damage
+        /// hooks through its own Harmony patch — CE's armor durability works because of that.
 
         public override string CompInspectStringExtra()
         {
