@@ -79,14 +79,19 @@ namespace BambaStuffedMechanoidsReimagined
             Map map = Find.CurrentMap;
             IntVec3 center = map.Center;
             int i = 0;
+            var sb = new StringBuilder("[BSMR] Spawned material Scythers — per-mech probe (factor = bullet damage taken, armor = ArmorRating_Sharp):");
             foreach (BSMR_MaterialInfo m in MaterialRegistry.All)
             {
                 IntVec3 cell = CellFinder.RandomSpawnCellForPawnNear(center, map, 12);
                 Pawn p = PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDef.Named("Mech_Scyther"), faction, PawnGenerationContext.NonPlayer));
                 p.GetComp<BSMR_CompMaterial>()?.SetMaterial(m);
                 GenSpawn.Spawn(p, cell, map);
+                float factor = p.health.hediffSet.FactorForDamage(new DamageInfo(DamageDefOf.Bullet, 10f));
+                float armor = p.GetStatValue(StatDefOf.ArmorRating_Sharp);
+                sb.AppendLine($"  {m.Stuff.defName}: damage factor x{factor:F2}, armor sharp {armor.ToStringPercent()}");
                 i++;
             }
+            Log.Message(sb.ToString());
             Messages.Message($"Spawned {i} material Scythers ({faction?.Name}).", MessageTypeDefOf.SilentInput);
         }
     }

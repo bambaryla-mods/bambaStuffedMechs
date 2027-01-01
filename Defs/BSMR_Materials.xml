@@ -94,8 +94,20 @@
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
   <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_Sunweave</defName>
+    <stuff MayRequire="bambaryla.bor.redux">BOR_Sunweave</stuff>
+    <unlockPoints>1600</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
     <defName>BSMR_Material_QuasarAlloy</defName>
     <stuff MayRequire="bambaryla.bor.redux">BOR_QuasarAlloy</stuff>
+    <unlockPoints>2500</unlockPoints>
+  </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+
+  <BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
+    <defName>BSMR_Material_QuasarAlloyWeave</defName>
+    <stuff MayRequire="bambaryla.bor.redux">BOR_QuasarAlloyWeave</stuff>
     <unlockPoints>2500</unlockPoints>
   </BambaStuffedMechanoidsReimagined.BSMR_MaterialDef>
 
