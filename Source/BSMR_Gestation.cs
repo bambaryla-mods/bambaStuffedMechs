@@ -98,22 +98,8 @@ namespace BambaStuffedMechanoidsReimagined
                 }
             }
             clone.ingredients = newIngredients;
-            Register(clone);
+            BSMR_DefRegistration.Register(clone);
             return clone;
-        }
-
-        private static void Register<T>(T def) where T : Def
-        {
-            if (DefDatabase<T>.GetNamedSilentFail(def.defName) != null)
-            {
-                Log.Error($"[BSMR] Duplicate generated def name {def.defName} — skipped.");
-                return;
-            }
-            ushort hash = (ushort)(Mathf.Abs(def.defName.GetHashCode()) % 65535);
-            while (DefDatabase<T>.AllDefs.Any(d => d != def && d.shortHash == hash))
-                hash++;
-            def.shortHash = hash;
-            DefDatabase<T>.Add(def);
         }
     }
 

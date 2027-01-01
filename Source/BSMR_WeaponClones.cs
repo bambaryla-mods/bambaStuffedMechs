@@ -112,7 +112,7 @@ namespace BambaStuffedMechanoidsReimagined
                         projClone.defName = Sanitize($"BSMR_Proj_{verb.defaultProjectile.defName}_{material.Stuff.defName}");
                         projClone.label = verb.defaultProjectile.label + " (" + material.Adjective + ")";
                         projClone.modContentPack = source.modContentPack;
-                        Register(projClone);
+                        BSMR_DefRegistration.Register(projClone);
                         projPerMaterial[material.Stuff] = projClone;
                     }
                     verbClone.defaultProjectile = projClone;
@@ -120,24 +120,8 @@ namespace BambaStuffedMechanoidsReimagined
                 newVerbs.Add(verbClone);
             }
             SetPrivateField(clone, "verbs", newVerbs);
-            Register(clone);
+            BSMR_DefRegistration.Register(clone);
             return clone;
-        }
-
-        private static void Register<T>(T def) where T : Def
-        {
-            // Refuse duplicates outright: RimWorld's fallback appends a random suffix, which would
-            // make defNames unstable across sessions and break save references.
-            if (DefDatabase<T>.GetNamedSilentFail(def.defName) != null)
-            {
-                Log.Error($"[BSMR] Duplicate generated def name {def.defName} — skipped.");
-                return;
-            }
-            ushort hash = (ushort)(Mathf.Abs(def.defName.GetHashCode()) % 65535);
-            while (DefDatabase<T>.AllDefs.Any(d => d != def && d.shortHash == hash))
-                hash++;
-            def.shortHash = hash;
-            DefDatabase<T>.Add(def);
         }
 
         private static string Sanitize(string name)

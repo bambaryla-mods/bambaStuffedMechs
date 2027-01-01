@@ -38,7 +38,7 @@ namespace BambaStuffedMechanoidsReimagined
                 foreach (DamageDef dd in DefDatabase<DamageDef>.AllDefs)
                     stage.damageFactors.Add(new DamageFactor { damageDef = dd, factor = factor });
                 def.stages.Add(stage);
-                Register(def);
+                BSMR_DefRegistration.Register(def);
                 frameHediffByStuff[m.Stuff] = def;
             }
             Log.Message($"[BSMR] Generated {frameHediffByStuff.Count} material frame hediffs.");
@@ -54,20 +54,6 @@ namespace BambaStuffedMechanoidsReimagined
             if (existing != null && existing.def == wanted) return;
             if (existing != null) pawn.health.RemoveHediff(existing);
             if (wanted != null) pawn.health.AddHediff(HediffMaker.MakeHediff(wanted, pawn));
-        }
-
-        private static void Register(HediffDef def)
-        {
-            if (DefDatabase<HediffDef>.GetNamedSilentFail(def.defName) != null)
-            {
-                Log.Error($"[BSMR] Duplicate generated def name {def.defName} — skipped.");
-                return;
-            }
-            ushort hash = (ushort)(Mathf.Abs(def.defName.GetHashCode()) % 65535);
-            while (DefDatabase<HediffDef>.AllDefs.Any(d => d != def && d.shortHash == hash))
-                hash++;
-            def.shortHash = hash;
-            DefDatabase<HediffDef>.Add(def);
         }
     }
 }
