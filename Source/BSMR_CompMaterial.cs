@@ -49,13 +49,13 @@ namespace BambaStuffedMechanoidsReimagined
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
-            if (respawningAfterLoad) return;
-            if (Material == null)
+            if (!respawningAfterLoad && Material == null)
                 RollFallbackMaterial();
             if (Material != null)
             {
                 TryRename();
                 EquipMaterialWeapon();
+                BSMR_MaterialHediff.Apply((Pawn)parent, this); // re-applies after load if a save predates the hediff
             }
         }
 
@@ -67,17 +67,9 @@ namespace BambaStuffedMechanoidsReimagined
             ClearMaterialCaches();
         }
 
-        /// <summary>Durability scaling (Ruling 1): damage taken x 1/HP-ratio, clamped. Runs pre-armor; EMP included (Ruling 15).</summary>
-        public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
-        {
-            if (parent is Pawn pawn && !pawn.Dead && Active && dinfo.Amount > 0f)
-            {
-                float factor = Mathf.Clamp(1f / Material.HpRatio(Anchor), Tuning.MinDamageFactor, Tuning.MaxDamageFactor);
-                if (factor != 1f)
-                    dinfo.SetAmount(dinfo.Amount * factor);
-            }
-            absorbed = false;
-        }
+        /// <summary>Durability scaling (Ruling 1, revised) lives in BSMR_MaterialHediff: the old
+        /// ThingComp.PostPreApplyDamage hook is never called in 1.7's pawn damage chain (Thing.PreApplyDamage
+        /// is an empty virtual; the comp hook is dead API) — verified against decompiled source.
 
         public override string CompInspectStringExtra()
         {

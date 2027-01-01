@@ -8,4 +8,6 @@
   <BSMR_NoRecipes>No researchable mechanoid recipes are available for this gestator.</BSMR_NoRecipes>
   <BSMR_NoVariant>No gestation variant exists for {0} — this is a bug, please report it.</BSMR_NoVariant>
   <BSMR_BillAdded>Bill added: {0}</BSMR_BillAdded>
+  <BSMR_FrameLabel>Material frame ({0})</BSMR_FrameLabel>
+  <BSMR_FrameDescription>Built from {0}: incoming damage is scaled by the material.</BSMR_FrameDescription>
 </LanguageData>

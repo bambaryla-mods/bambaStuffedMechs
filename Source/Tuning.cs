@@ -9,8 +9,9 @@ namespace BambaStuffedMechanoidsReimagined
         /// <summary>Move speed factor = (anchorMass / materialMass) ^ MassSpeedExponent. Lighter is faster.</summary>
         public const float MassSpeedExponent = 0.35f;
 
-        /// <summary>Body tint: Color.Lerp(vanillaColor, stuffColor, TintBlend).</summary>
-        public const float TintBlend = 0.45f;
+        /// <summary>Body tint: Color.Lerp(vanillaColor, stuffColor, TintBlend). In-game feedback said
+        /// 0.45 was too subtle — raised.</summary>
+        public const float TintBlend = 0.75f;
 
         /// <summary>Damage taken scales by (anchorHpFactor / materialHpFactor), clamped to [MinDamageFactor, MaxDamageFactor].
         /// Wood (~1.54) must NOT be clamped, so the max sits above the weakest whitelisted material.</summary>

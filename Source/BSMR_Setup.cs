@@ -19,6 +19,7 @@ namespace BambaStuffedMechanoidsReimagined
             PatchStatDefs();
             PatchGroupKindWorkers();
             BSMR_WeaponClones.GenerateAll();
+            BSMR_MaterialHediff.GenerateAll();
             BSMR_Gestation.GenerateVariants();
             InjectGestatorComps();
             PatchCorpseDefs();
