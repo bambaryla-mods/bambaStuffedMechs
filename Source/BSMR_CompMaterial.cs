@@ -57,9 +57,12 @@ namespace BambaStuffedMechanoidsReimagined
             {
                 EquipMaterialWeapon();
                 BSMR_MaterialHediff.Apply((Pawn)parent, this); // re-applies after load if a save predates the hediff
-                if (respawningAfterLoad && !ceScaled)
+                if (respawningAfterLoad)
                 {
-                    BSMR_CECompat.ApplyArmorDurability((Pawn)parent, this); // save predates CE scaling
+                    // CE props are not saved (they revert to the shared def props on load) — re-clone
+                    // them every load; old saves additionally need their pool rescaled once.
+                    BSMR_CECompat.ApplyArmorDurability((Pawn)parent, this,
+                        ceScaled ? BSMR_CEPoolPolicy.Keep : BSMR_CEPoolPolicy.RescaleFromDef);
                     ceScaled = true;
                 }
             }
@@ -76,7 +79,7 @@ namespace BambaStuffedMechanoidsReimagined
             {
                 TryRename();
                 BSMR_MaterialHediff.Apply(pawn, this);
-                BSMR_CECompat.ApplyArmorDurability(pawn, this); // no-op without CE / durability comp
+                BSMR_CECompat.ApplyArmorDurability(pawn, this, BSMR_CEPoolPolicy.Fill); // no-op without CE
                 ceScaled = true;
                 if (pawn.Spawned)
                     EquipMaterialWeapon();
